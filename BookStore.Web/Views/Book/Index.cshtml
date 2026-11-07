@@ -1,0 +1,37 @@
+@model List<BookStore.Web.Models.Book>
+
+@{
+    ViewData["Title"] = "Lista książek";
+}
+
+<h2>Książki</h2>
+<a asp-action="Create" class="btn btn-primary mb-3">+ Dodaj książkę</a>
+
+<table class="table table-striped table-hover">
+    <thead>
+    <tr>
+        <th>Tytuł</th>
+        <th>Autor</th>
+        <th>Rok</th>
+        <th>Cena</th>
+    </tr>
+    </thead>
+    <tbody>
+    @foreach (var b in Model)
+    {
+        <partial name="_BookRow" model="b" />
+    }
+    </tbody>
+</table>
+
+@section Scripts {
+    <script>
+        console.log("Widok Index załadowany pomyślnie.");
+    </script>
+}
+
+@section Footer {
+    <div class="text-muted small border-top pt-2 mt-4">
+        BookStore – panel katalogu książek
+    </div>
+}
