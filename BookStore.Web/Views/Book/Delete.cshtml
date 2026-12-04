@@ -1,0 +1,17 @@
+@model BookStore.Web.Models.Book
+
+@{
+    ViewData["Title"] = "Usuń książkę";
+}
+
+<h2>Czy na pewno chcesz usunąć tę książkę?</h2>
+
+<div class="alert alert-warning mt-3">
+    <strong>@Model.Title</strong> — @Model.Author (ISBN: <code>@Model.Isbn</code>)
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Tak, usuń</button>
+    <a asp-action="Index" class="btn btn-secondary">Anuluj</a>
+</form>

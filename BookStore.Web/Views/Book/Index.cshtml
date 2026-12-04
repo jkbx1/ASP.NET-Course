@@ -1,28 +1,84 @@
-@model List<BookStore.Web.Models.Book>
+@model BookStore.Web.Services.PagedResult<BookStore.Web.Models.Book>
 
 @{
     ViewData["Title"] = "Lista książek";
+    string currentSort = ViewBag.Sort ?? "title";
+    string currentDir = ViewBag.Dir ?? "asc";
+    string NextDir(string col) => (currentSort == col && currentDir == "asc") ? "desc" : "asc";
 }
 
-<h2>Książki</h2>
-<a asp-action="Create" class="btn btn-primary mb-3">+ Dodaj książkę</a>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Książki (@Model.TotalCount)</h2>
+    <a asp-action="Create" class="btn btn-primary">+ Dodaj książkę</a>
+</div>
+
+<form method="get" asp-action="Index" class="row g-2 mb-3">
+    <div class="col-auto">
+        <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Szukaj po tytule lub ISBN..." />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Szukaj</button>
+        @if (!string.IsNullOrWhiteSpace(ViewBag.Search as string))
+        {
+            <a asp-action="Index" class="btn btn-outline-secondary">Wyczyść</a>
+        }
+    </div>
+</form>
 
 <table class="table table-striped table-hover">
     <thead>
     <tr>
-        <th>Tytuł</th>
+        <th>
+            <a asp-action="Index" asp-route-search="@ViewBag.Search" asp-route-sort="title" asp-route-dir="@NextDir("title")">Tytuł</a>
+        </th>
         <th>Autor</th>
-        <th>Rok</th>
-        <th>Cena</th>
+        <th>ISBN</th>
+        <th>
+            <a asp-action="Index" asp-route-search="@ViewBag.Search" asp-route-sort="date" asp-route-dir="@NextDir("date")">Rok</a>
+        </th>
+        <th>
+            <a asp-action="Index" asp-route-search="@ViewBag.Search" asp-route-sort="price" asp-route-dir="@NextDir("price")">Cena</a>
+        </th>
+        <th>Akcje</th>
     </tr>
     </thead>
     <tbody>
-    @foreach (var b in Model)
+    @foreach (var b in Model.Items)
     {
-        <partial name="_BookRow" model="b" />
+        <tr>
+            <td>@b.Title</td>
+            <td>@b.Author</td>
+            <td><code>@b.Isbn</code></td>
+            <td>@b.PublicationDate?.Year</td>
+            <td>@b.Price.ToString("C")</td>
+            <td>
+                <a asp-action="Details" asp-route-id="@b.Id" class="btn btn-sm btn-outline-info">Szczegóły</a>
+                <a asp-action="Edit" asp-route-id="@b.Id" class="btn btn-sm btn-outline-warning">Edytuj</a>
+                <a asp-action="Delete" asp-route-id="@b.Id" class="btn btn-sm btn-outline-danger">Usuń</a>
+            </td>
+        </tr>
     }
     </tbody>
 </table>
+
+@if (Model.TotalPages > 1)
+{
+    <nav>
+        <ul class="pagination">
+            @for (var p = 1; p <= Model.TotalPages; p++)
+            {
+                <li class="page-item @(p == Model.Page ? "active" : "")">
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-page="@p"
+                       asp-route-search="@ViewBag.Search"
+                       asp-route-sort="@ViewBag.Sort"
+                       asp-route-dir="@ViewBag.Dir">@p</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}
 
 @section Scripts {
     <script>
