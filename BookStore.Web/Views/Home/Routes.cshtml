@@ -1,0 +1,31 @@
+@model IEnumerable<dynamic>
+
+<h2>Zarejestrowane trasy w aplikacji</h2>
+
+<table class="table table-bordered table-sm">
+    <thead>
+    <tr>
+        <th>Adres URL</th>
+        <th>Kontroler.Akcja</th>
+        <th>Metoda HTTP</th>
+    </tr>
+    </thead>
+    <tbody>
+    @foreach (var r in Model)
+    {
+        <tr>
+            <td><code>@r.Url</code></td>
+            <td>@r.Target</td>
+            <td>@r.Methods</td>
+        </tr>
+    }
+    </tbody>
+</table>
+
+<h4>Gotowy kod Markdown do sprawozdania:</h4>
+<pre class="bg-light p-3 border">| Adres | Kontroler.Akcja | Metoda HTTP |
+|---|---|---|
+@foreach (var r in Model)
+{
+@:| `@r.Url` | `@r.Target` | @r.Methods |
+}</pre>

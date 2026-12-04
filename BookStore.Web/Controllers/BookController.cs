@@ -1,9 +1,14 @@
 using System.Text;
 using BookStore.Web.Models;
 using Microsoft.AspNetCore.Mvc;
+using System.Text.RegularExpressions;
+using BookStore.Web.Filters;
 
 namespace BookStore.Web.Controllers;
 
+[ServiceFilter(typeof(LogActionFilter))]
+[ServiceFilter(typeof(SecondTestFilter))]
+[MeasureTime]
 public class BookController : Controller
 {
     // GET /Book/Hello  → zwykły tekst
@@ -12,11 +17,14 @@ public class BookController : Controller
     // GET /Book/Status?code=418 → dowolny kod statusu
     public IActionResult Status(int code = 200) => StatusCode(code);
 
-    // GET /Book/Details/3 → widok
+    [HttpGet("Book/Details/{id:int}")]
     public IActionResult Details(int id)
     {
-        ViewBag.Id = id;
-        return View();
+        var book = BookStoreMemory.Books.FirstOrDefault(b => b.Id == id);
+        if (book == null)
+            return NotFound();
+
+        return View(book);
     }
     
     // (1) query string:  /Book/Echo?name=Ala&count=3
@@ -81,5 +89,35 @@ public class BookController : Controller
 
         TempData["Success"] = $"Dodano książkę „{vm.Title}”.";
         return RedirectToAction(nameof(Index));
+    }
+    
+    public IActionResult ByYear(int year)
+    {
+        var filtered = BookStoreMemory.Books
+            .Where(b => b.PublicationDate?.Year == year)
+            .ToList();
+        return View("Index", filtered);
+    }
+
+    public IActionResult ByIsbn(string isbn)
+    {
+        var cleanInput = Regex.Replace(isbn, @"[-\s]", "");
+        var book = BookStoreMemory.Books.FirstOrDefault(b =>
+            Regex.Replace(b.Isbn, @"[-\s]", "") == cleanInput);
+
+        if (book == null)
+            return NotFound();
+
+        return RedirectToAction(nameof(Details), new { id = book.Id });
+    }
+    
+
+    // lab 3 samodzielne 1
+    public IActionResult Archive(int year, int month)
+    {
+        var filtered = BookStoreMemory.Books
+            .Where(b => b.PublicationDate?.Year == year)
+            .ToList();
+        return View("Index", filtered);
     }
 }
